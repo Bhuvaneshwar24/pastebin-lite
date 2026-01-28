@@ -1,17 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createPaste } from '@/lib/db';
 
+// Request body interface
 interface CreatePasteRequest {
   content?: string;
   ttl_seconds?: number;
   max_views?: number;
 }
 
+// POST /api/pastes - Create a new paste
 export async function POST(request: NextRequest) {
   try {
     const body: CreatePasteRequest = await request.json();
 
-    // Validate content
+    // Validate that content is provided and non-empty
     if (!body.content || typeof body.content !== 'string' || body.content.trim() === '') {
       return NextResponse.json(
         { error: 'Content is required and must be a non-empty string' },
@@ -19,7 +21,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate ttl_seconds if present
+    // Validate ttl_seconds if provided
     if (body.ttl_seconds !== undefined) {
       if (
         typeof body.ttl_seconds !== 'number' ||
@@ -33,7 +35,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validate max_views if present
+    // Validate max_views if provided
     if (body.max_views !== undefined) {
       if (
         typeof body.max_views !== 'number' ||
@@ -47,7 +49,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create paste
+    // Create the paste
     const result = await createPaste(
       body.content,
       body.ttl_seconds,

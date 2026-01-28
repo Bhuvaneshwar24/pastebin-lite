@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchPaste, getCurrentTime } from '@/lib/db';
 
+// GET /api/pastes/:id - Fetch a specific paste
+// Each fetch counts as a view and decrements remaining views
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
@@ -12,6 +14,7 @@ export async function GET(
     const paste = await fetchPaste(id, currentTime);
 
     if (!paste) {
+      // Paste not found, expired, or views exceeded
       return NextResponse.json(
         { error: 'Paste not found' },
         { status: 404 }

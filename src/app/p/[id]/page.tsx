@@ -2,12 +2,15 @@ import { headers } from 'next/headers';
 import { getPasteContent, getCurrentTime } from '@/lib/db';
 import { notFound } from 'next/navigation';
 
+// Display a paste as HTML
+// This view doesn't count toward the view limit
 export default async function PastePage({ params }: { params: { id: string } }) {
   const headersList = headers();
   const currentTime = getCurrentTime(headersList);
   
   const content = await getPasteContent(params.id, currentTime);
 
+  // Show 404 if paste doesn't exist or is unavailable
   if (!content) {
     notFound();
   }
